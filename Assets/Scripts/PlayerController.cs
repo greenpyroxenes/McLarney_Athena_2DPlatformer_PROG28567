@@ -78,7 +78,7 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x = 0;
         }
-        if(Keyboard.current.leftShiftKey.wasPressedThisFrame)
+        if(Keyboard.current.leftShiftKey.wasPressedThisFrame || Keyboard.current.xKey.wasPressedThisFrame)
         {
             dash = true;
         }
