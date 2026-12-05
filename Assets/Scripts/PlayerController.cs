@@ -1,3 +1,4 @@
+using System.Collections;
 using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,6 +16,12 @@ public class PlayerController : MonoBehaviour
     private float acceleration;
     private float deceleration;
     private Vector2 velocity;
+
+    [Header("Dash")]
+    public float dashSpeed = 50f;
+    public bool dash;
+    public float dashTime = 0.3f;
+    public float gravScaleOld;
 
     [Header("Vertical")]
     public float apexHeight = 3f;
@@ -71,6 +78,10 @@ public class PlayerController : MonoBehaviour
         {
             playerInput.x = 0;
         }
+        if(Keyboard.current.leftShiftKey.wasPressedThisFrame)
+        {
+            dash = true;
+        }
         if(Keyboard.current.spaceKey.wasPressedThisFrame && grounded)
         {
             jumping = true;
@@ -117,6 +128,10 @@ public class PlayerController : MonoBehaviour
             velocity.y = jumpVelocity;
             jumping = false;
         }
+        if(dash == true)
+        {
+            StartCoroutine(Dash());
+        }
 
         rb.linearVelocity = velocity;
     }
@@ -133,6 +148,29 @@ public class PlayerController : MonoBehaviour
         {
             isWalking = false;
             velocity.x -= Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);
+        }
+    }
+
+    private IEnumerator Dash()
+    {
+        //for some reason this grav scale needs to exist despite gravity already being 0 i dont know why it just doesnt work otherwise
+        gravScaleOld = rb.gravityScale;
+        rb.gravityScale = 0;
+        if(fd == FacingDirection.right)
+        {
+            velocity.x += dashSpeed;
+            rb.AddForce(velocity, ForceMode2D.Force);
+            yield return new WaitForSeconds(dashTime);
+            dash = false;
+            rb.gravityScale = gravScaleOld;
+        }
+        if (fd == FacingDirection.left)
+        {
+            velocity.x -= dashSpeed;
+            rb.AddForce(velocity, ForceMode2D.Force);
+            yield return new WaitForSeconds(dashTime);
+            dash = false;
+            rb.gravityScale = gravScaleOld;
         }
     }
 
