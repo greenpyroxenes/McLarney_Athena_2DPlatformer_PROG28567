@@ -28,9 +28,12 @@ public class PlayerController : MonoBehaviour
     public float apexTime = 0.3f;
     public float coyoteTime = 0.3f;
     private float gravity;
+    private float gravity2;
     private float jumpVelocity;
     private float terminalVelocity;
 
+    public bool doubleJump;
+    public bool doubleGrav;
     bool isWalking;
     private float coyTimer = 0f;
     public bool grounded;
@@ -55,8 +58,9 @@ public class PlayerController : MonoBehaviour
         deceleration = moveSpeed / decelerationTime;
 
         gravity = -2 * apexHeight / Mathf.Pow(apexTime, 2);
+        gravity2 = -2 * (1.5f * apexHeight) / Mathf.Pow((apexTime * 1.5f), 2f);
         jumpVelocity = 2 * apexHeight / apexTime;
-        terminalVelocity = -1 * jumpVelocity;
+        terminalVelocity = -1.5f * jumpVelocity;
     }
 
 
@@ -84,23 +88,18 @@ public class PlayerController : MonoBehaviour
         }
         if(Keyboard.current.spaceKey.wasPressedThisFrame && grounded)
         {
+            doubleJump = true;
             jumping = true;
-            coyoteTrigger = true;
         }
-        if (coyoteTrigger == true)
+        if(doubleJump == true)
         {
-            coyTimer += Time.deltaTime;
-            if(coyTimer < coyoteTime && Keyboard.current.spaceKey.wasPressedThisFrame)
+            if(Keyboard.current.spaceKey.wasPressedThisFrame && grounded == false)
             {
                 jumping = true;
-            }
-            if(coyTimer > coyoteTime)
-            {
-                coyoteTrigger = false;
-                coyTimer = 0;
+                doubleGrav = true;
             }
         }
-        if (Physics2D.BoxCast(coll.bounds.center, coll.size, 0, Vector2.down, 0.5f, ground))
+        if (Physics2D.BoxCast(coll.bounds.center, coll.size, 0, Vector2.down, 0.4f, ground))
         {
             grounded = true;
         }
@@ -114,10 +113,17 @@ public class PlayerController : MonoBehaviour
     }
     void FixedUpdate()
     {
-        if(grounded == false)
+        if(grounded == false && doubleGrav == false)
         {
             velocity.y += gravity * Time.deltaTime;
             velocity.y = Mathf.Clamp(velocity.y, terminalVelocity, velocity.y);
+        }
+        if(grounded == false && doubleGrav == true)
+        {
+            velocity.y += gravity2 * Time.deltaTime;
+            velocity.y = Mathf.Clamp(velocity.y, terminalVelocity, velocity.y);
+            doubleJump = false;
+            doubleGrav = false;
         }
         if(grounded == true)
         {
