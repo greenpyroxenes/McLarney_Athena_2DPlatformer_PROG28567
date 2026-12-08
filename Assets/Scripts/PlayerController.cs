@@ -42,7 +42,11 @@ public class PlayerController : MonoBehaviour
     FacingDirection fd;
     BoxCollider2D coll;
     public LayerMask ground;
-
+    public GameObject endSquare;
+    Vector2 endPoint;
+    Vector2 dirToEnd;
+    Vector2 offset;
+    LineRenderer lr;
     public enum FacingDirection
     {
         left, right
@@ -50,6 +54,7 @@ public class PlayerController : MonoBehaviour
 
     void Start()
     {
+        lr = GetComponent<LineRenderer>();
         rb = GetComponent<Rigidbody2D>();
         coll = GetComponent<BoxCollider2D>();
         rb.gravityScale = 0;
@@ -98,6 +103,14 @@ public class PlayerController : MonoBehaviour
                 jumping = true;
                 doubleGrav = true;
             }
+        }
+        if(Keyboard.current.cKey.wasPressedThisFrame)
+        {
+            Vector2 playerLoc = new Vector2(transform.position.x, transform.position.y);
+            endPoint = coll.ClosestPoint(endSquare.transform.position);
+            offset = (endPoint - playerLoc);
+            dirToEnd = offset.normalized;
+            Debug.DrawRay(transform.position, dirToEnd * offset.magnitude, Color.red, 3f);
         }
         if (Physics2D.BoxCast(coll.bounds.center, coll.size, 0, Vector2.down, 0.4f, ground))
         {
@@ -161,6 +174,7 @@ public class PlayerController : MonoBehaviour
         {
             isWalking = false;
             velocity.x -= Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);
+            velocity.x = 0;
         }
     }
 
