@@ -102,10 +102,17 @@ public class PlayerController : MonoBehaviour
         if (Physics2D.BoxCast(coll.bounds.center, coll.size, 0, Vector2.down, 0.4f, ground))
         {
             grounded = true;
+            coyTimer = 0;
         }
         else
         {
             grounded = false;
+            coyTimer += Time.deltaTime;
+            if(coyTimer < coyoteTime && Keyboard.current.spaceKey.wasPressedThisFrame)
+            {
+                jumping = true;
+                doubleJump = true;
+            }
         }
 
         MovementUpdate(playerInput);
